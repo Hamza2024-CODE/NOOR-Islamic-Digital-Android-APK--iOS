@@ -16,6 +16,7 @@ return [
     'nav_academy' => 'Académie',
     'nav_community' => 'Communauté',
     'nav_tv' => 'Écran TV',
+    'nav_settings' => 'Paramètres',
     'nav_account' => 'Compte',
     'nav_admin' => 'Administration',
     'next_prayer' => 'Prochaine prière',

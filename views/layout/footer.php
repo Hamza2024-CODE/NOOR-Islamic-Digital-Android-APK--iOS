@@ -158,6 +158,10 @@ $creditText = $lang === 'fr'
         <?= Icons::svg('home', 'w-5 h-5 text-amber-300') ?>
         <span><?= htmlspecialchars(I18n::t('nav_tv')) ?></span>
       </a>
+      <a href="?page=settings" class="noor-pill-item <?= $page === 'settings' ? 'active' : '' ?> p-3 flex items-center gap-2.5 col-span-2">
+        <?= Icons::svg('settings', 'w-5 h-5 text-amber-300') ?>
+        <span><?= htmlspecialchars(I18n::t('nav_settings')) ?></span>
+      </a>
     </div>
   </div>
 
@@ -186,9 +190,9 @@ $creditText = $lang === 'fr'
       <button type="button"
               onclick="document.getElementById('mobile-more-drawer').classList.toggle('hidden')"
               aria-label="More"
-              class="noor-pill-item <?= in_array($page, ['mushaf','seerah','library','audio','tools','academy','community'], true) ? 'active px-4 py-2.5' : 'p-2.5' ?> flex items-center gap-2 text-xs font-bold">
+              class="noor-pill-item <?= in_array($page, ['mushaf','seerah','library','audio','tools','academy','community','settings'], true) ? 'active px-4 py-2.5' : 'p-2.5' ?> flex items-center gap-2 text-xs font-bold">
         <?= Icons::svg('more', 'w-5 h-5') ?>
-        <?php if (in_array($page, ['mushaf','seerah','library','audio','tools','academy','community'], true)): ?>
+        <?php if (in_array($page, ['mushaf','seerah','library','audio','tools','academy','community','settings'], true)): ?>
           <span><?= $lang === 'ar' ? 'المزيد' : 'More' ?></span>
         <?php endif; ?>
       </button>

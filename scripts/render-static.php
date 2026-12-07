@@ -12,7 +12,7 @@ require_once __DIR__ . '/../app/Repository.php';
 require_once __DIR__ . '/../app/Icons.php';
 
 $outDir = realpath(__DIR__ . '/..') . DIRECTORY_SEPARATOR . 'mobile-www';
-$pages = ['home', 'quran', 'mushaf', 'prayer', 'azkar', 'seerah', 'library', 'audio', 'tools', 'academy', 'community', 'tv'];
+$pages = ['home', 'quran', 'mushaf', 'prayer', 'azkar', 'seerah', 'library', 'audio', 'tools', 'academy', 'community', 'settings', 'tv'];
 $langs = ['ar', 'fr', 'en'];
 
 function renderPageHtml(string $page, string $lang): string

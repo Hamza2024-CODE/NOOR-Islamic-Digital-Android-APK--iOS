@@ -15,7 +15,7 @@ use Noor\I18n;
 Auth::initSession();
 I18n::init();
 
-$allowedPages = ['home', 'quran', 'mushaf', 'prayer', 'azkar', 'seerah', 'library', 'audio', 'tools', 'academy', 'community', 'tv', 'admin'];
+$allowedPages = ['home', 'quran', 'mushaf', 'prayer', 'azkar', 'seerah', 'library', 'audio', 'tools', 'academy', 'community', 'settings', 'tv', 'admin'];
 $page = $_GET['page'] ?? 'home';
 if (!in_array($page, $allowedPages, true)) {
     $page = 'home';

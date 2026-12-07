@@ -111,6 +111,11 @@ $dbConnected = Database::isConnected();
           <?php endforeach; ?>
         </div>
 
+        <a href="?page=settings" title="<?= htmlspecialchars(I18n::t('nav_settings')) ?>"
+           class="p-2 rounded-full transition <?= $page === 'settings' ? 'bg-amber-400 text-emerald-950 shadow' : 'bg-white/10 text-amber-200 hover:bg-white/20' ?>">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+        </a>
+
         <button onclick="NoorApp.toggleTheme()" aria-label="Toggle theme" class="p-2 rounded-full bg-white/10 text-amber-200 hover:bg-white/20 transition">
           <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
           <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>

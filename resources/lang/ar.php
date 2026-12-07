@@ -16,6 +16,7 @@ return [
     'nav_academy' => 'أكاديمية نور',
     'nav_community' => 'المجتمع والأسرة',
     'nav_tv' => 'شاشة المسجد / TV',
+    'nav_settings' => 'إعدادات التطبيق',
     'nav_account' => 'حسابي',
     'nav_admin' => 'لوحة الإدارة',
     'next_prayer' => 'الصلاة القادمة',

@@ -451,6 +451,18 @@ window.NoorApp = (function () {
     if (needle) needle.style.transform = `rotate(${deg}deg)`;
   }
 
+  function setOffsets(offsets) {
+    state.offsets = {
+      fajr: Number(offsets.fajr || 0),
+      dhuhr: Number(offsets.dhuhr || 0),
+      asr: Number(offsets.asr || 0),
+      maghrib: Number(offsets.maghrib || 0),
+      isha: Number(offsets.isha || 0)
+    };
+    localStorage.setItem('noor_offsets', JSON.stringify(state.offsets));
+    updatePrayerWidget();
+  }
+
   function setCity(city, lat, lng, method) {
     state.location = { city, lat: Number(lat), lng: Number(lng), method: Number(method || state.location.method) };
     localStorage.setItem('noor_location', JSON.stringify(state.location));
@@ -1169,6 +1181,7 @@ window.NoorApp = (function () {
   document.addEventListener('DOMContentLoaded', init);
 
   return {
+    applyTheme,
     toggleTheme,
     toggleSepia,
     applySepiaMode,
@@ -1178,6 +1191,7 @@ window.NoorApp = (function () {
     toggleRepeat,
     closeAudioPlayer,
     setCity,
+    setOffsets,
     detectLocation,
     requestNotificationPermission,
     loadSurahs,
