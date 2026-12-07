@@ -14,7 +14,10 @@
       "download.quranicaudio.com",
       "cdn.islamic.network",
       "www.islamcan.com",
-      "noor-h.gt.tc"
+      "noor-h.gt.tc",
+      "raw.githubusercontent.com",
+      "api.github.com",
+      "github.com"
     ]
   },
   "plugins": {

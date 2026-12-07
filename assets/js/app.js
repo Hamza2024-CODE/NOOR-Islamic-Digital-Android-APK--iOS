@@ -1217,8 +1217,43 @@ window.NoorApp = (function () {
     if (verLbl) verLbl.textContent = `NOOR v${currentVer}`;
 
     try {
-      const res = await fetch(`./api/index.php?route=app/version&t=${Date.now()}`);
-      const json = await res.json();
+      const apiBase = (localStorage.getItem('noor_api_base') || 'https://noor-h.gt.tc').replace(/\/+$/, '');
+      let json = null;
+
+      // 1. Try custom/self-hosted API endpoint (only accept real JSON, ignore InfinityFree /aes.js HTML)
+      try {
+        const res = await fetch(`./api/index.php?route=app/version&t=${Date.now()}`);
+        const ct = (res.headers.get('content-type') || '').toLowerCase();
+        if (res.ok && ct.includes('json')) {
+          const parsed = await res.json();
+          if (parsed && parsed.ok) json = parsed;
+        }
+      } catch (_) {}
+
+      // 2. Fallback to GitHub Raw release manifest (CORS-friendly, bypasses InfinityFree /aes.js challenge)
+      if (!json) {
+        const ghRes = await fetch(`https://raw.githubusercontent.com/Hamza2024-CODE/NOOR-Islamic-Digital-Android-APK--iOS/main/config/app_release.json?t=${Date.now()}`);
+        if (ghRes.ok) {
+          const ghData = await ghRes.json();
+          if (ghData && ghData.version) {
+            let apkUrl = ghData.android_apk_url || 'https://github.com/Hamza2024-CODE/NOOR-Islamic-Digital-Android-APK--iOS/releases';
+            if (apkUrl.startsWith('./')) {
+              apkUrl = `${apiBase}/${apkUrl.slice(2)}`;
+            }
+            json = {
+              ok: true,
+              version: ghData.version,
+              versionCode: ghData.versionCode || 1,
+              android_apk_url: apkUrl,
+              ios_url: ghData.ios_url || 'https://github.com/Hamza2024-CODE/NOOR-Islamic-Digital-Android-APK--iOS/releases',
+              notes_ar: ghData.notes_ar || '',
+              notes_fr: ghData.notes_fr || '',
+              notes_en: ghData.notes_en || ''
+            };
+          }
+        }
+      }
+
       localStorage.setItem('noor_last_update_check', String(Date.now()));
       if (!json || !json.ok) throw new Error('bad_response');
 
