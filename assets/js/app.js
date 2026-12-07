@@ -222,6 +222,18 @@ window.NoorApp = (function () {
     if (btn) btn.classList.toggle('text-amber-400', state.repeatTrack);
   }
 
+  function closeAudioPlayer() {
+    state.audio.pause();
+    state.audio.onended = null;
+    state.audio.onerror = null;
+    state.isPlaying = false;
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+    }
+    const bar = document.getElementById('global-audio-bar');
+    if (bar) bar.classList.add('hidden');
+  }
+
   // --- Prayer Times & Qibla ---
   async function updatePrayerWidget() {
     const { lat, lng, method } = state.location;
@@ -1078,7 +1090,8 @@ window.NoorApp = (function () {
   let deferredPwaPrompt = null;
 
   function isPwaInstalled() {
-    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+    return (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())
+      || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
       || window.navigator.standalone === true
       || localStorage.getItem('noor_pwa_installed') === '1';
   }
@@ -1163,6 +1176,7 @@ window.NoorApp = (function () {
     togglePlay,
     setSpeed,
     toggleRepeat,
+    closeAudioPlayer,
     setCity,
     detectLocation,
     requestNotificationPermission,

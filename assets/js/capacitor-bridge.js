@@ -28,6 +28,7 @@
   async function initNativeShell() {
     try {
       if (Plugins.StatusBar) {
+        await Plugins.StatusBar.setOverlaysWebView({ overlay: false });
         await Plugins.StatusBar.setBackgroundColor({ color: '#123D32' });
         await Plugins.StatusBar.setStyle({ style: 'DARK' });
       }

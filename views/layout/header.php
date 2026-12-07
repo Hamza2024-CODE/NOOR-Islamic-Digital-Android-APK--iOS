@@ -50,7 +50,7 @@ $dbConnected = Database::isConnected();
 <body class="min-h-screen antialiased">
 
   <!-- Floating Glassmorphic Pill Header -->
-  <header class="sticky top-3 z-40 px-3 sm:px-6 lg:px-8">
+  <header class="sticky top-0 z-40 px-3 sm:px-6 lg:px-8 pt-2.5" style="padding-top: max(0.75rem, env(safe-area-inset-top, 0px));">
     <div class="w-full noor-glass-pill px-3 sm:px-5 h-16 flex items-center justify-between gap-2">
       <!-- Brand + Transparent Logo -->
       <a href="?page=home" class="flex items-center gap-2.5 shrink-0">

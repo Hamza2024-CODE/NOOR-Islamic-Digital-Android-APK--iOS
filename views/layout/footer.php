@@ -94,16 +94,16 @@ $creditText = $lang === 'fr'
   </div>
 
   <!-- Global Persistent Audio Player -->
-  <div id="global-audio-bar" class="hidden fixed bottom-24 lg:bottom-4 inset-x-4 max-w-3xl mx-auto z-50 rounded-2xl bg-[#123D32] text-white shadow-2xl border border-amber-500/30 p-3">
+  <div id="global-audio-bar" class="hidden fixed bottom-24 lg:bottom-4 inset-x-3 sm:inset-x-4 max-w-3xl mx-auto z-50 rounded-2xl bg-[#123D32] text-white shadow-2xl border border-amber-500/30 p-3" style="margin-bottom: env(safe-area-inset-bottom, 0px);">
     <div class="w-full bg-white/15 h-1 rounded-full mb-2 overflow-hidden">
       <div id="audio-progress" class="bg-amber-400 h-1 w-0 transition-all"></div>
     </div>
-    <div class="flex items-center justify-between gap-3">
+    <div class="flex items-center justify-between gap-2.5">
       <div class="min-w-0">
         <div id="audio-title" class="font-bold text-sm truncate">NOOR Audio</div>
         <div id="audio-speaker" class="text-xs text-emerald-200 truncate"></div>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="flex items-center gap-1.5 shrink-0">
         <select onchange="NoorApp.setSpeed(this.value)" class="bg-white/10 text-xs rounded-lg px-2 py-1 border border-white/15">
           <option value="0.75">0.75x</option>
           <option value="1" selected>1x</option>
@@ -115,6 +115,9 @@ $creditText = $lang === 'fr'
         </button>
         <button id="audio-play-btn" onclick="NoorApp.togglePlay()" class="w-10 h-10 rounded-full bg-amber-500 text-emerald-950 flex items-center justify-center font-bold">
           <i data-lucide="play" class="w-5 h-5"></i>
+        </button>
+        <button type="button" onclick="NoorApp.closeAudioPlayer()" aria-label="Close audio player" class="p-2 rounded-xl bg-white/10 hover:bg-rose-500/80 text-white transition" title="<?= $lang === 'ar' ? 'إغلاق المشغل' : 'Close player' ?>">
+          <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
     </div>
