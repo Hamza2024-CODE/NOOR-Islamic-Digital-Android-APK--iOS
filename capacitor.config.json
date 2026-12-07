@@ -1,0 +1,38 @@
+{
+  "appId": "com.noor.islamicplatform",
+  "appName": "NOOR",
+  "webDir": "mobile-www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https",
+    "iosScheme": "capacitor",
+    "allowNavigation": [
+      "api.alquran.cloud",
+      "api.aladhan.com",
+      "nominatim.openstreetmap.org",
+      "get.geojs.io",
+      "download.quranicaudio.com",
+      "cdn.islamic.network",
+      "www.islamcan.com",
+      "noor-h.gt.tc"
+    ]
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1800,
+      "launchAutoHide": true,
+      "backgroundColor": "#09221C",
+      "androidSplashResourceName": "splash",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#123D32",
+      "overlaysWebView": false
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_noor",
+      "iconColor": "#C7A45B"
+    }
+  }
+}

@@ -1,0 +1,228 @@
+/* NOOR (منصة نور الإسلامية) — Mobile, Desktop & TV Design System */
+:root {
+  --noor-deep: #123D32;
+  --noor-primary: #167D60;
+  --noor-gold: #C7A45B;
+  --noor-bg: #F4F5F0;
+  --noor-surface: #FFFFFF;
+  --noor-surface-alt: #EFECE2;
+  --noor-text: #1B2723;
+  --noor-muted: #5C6B66;
+  --noor-border: rgba(18, 61, 50, 0.10);
+}
+
+html.dark {
+  --noor-bg: #0C1613;
+  --noor-surface: #13231E;
+  --noor-surface-alt: #1A2E27;
+  --noor-text: #F2F0E8;
+  --noor-muted: #A4B5AE;
+  --noor-border: rgba(199, 164, 91, 0.18);
+}
+
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+html {
+  font-size: 15px;
+  scroll-behavior: smooth;
+}
+
+@media (min-width: 640px) {
+  html { font-size: 16px; }
+}
+
+@media (min-width: 1680px) {
+  html { font-size: clamp(16px, 0.92vw, 22px); }
+}
+
+body {
+  background-color: var(--noor-bg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23167D60' stroke-opacity='0.045' stroke-width='1'%3E%3Cpath d='M32 4 L40 24 L60 32 L40 40 L32 60 L24 40 L4 32 L24 24 Z'/%3E%3Crect x='14' y='14' width='36' height='36' transform='rotate(45 32 32)'/%3E%3C/g%3E%3C/svg%3E");
+  color: var(--noor-text);
+  font-family: 'Cairo', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  transition: background-color 0.25s ease, color 0.25s ease;
+  padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 1024px) {
+  body { padding-bottom: 1.5rem; }
+}
+
+.font-quran {
+  font-family: 'Amiri Quran', 'Noto Naskh Arabic', 'Amiri', 'Traditional Arabic', serif;
+  line-height: 2.55;
+  letter-spacing: 0;
+  word-spacing: 0.08em;
+  overflow-wrap: anywhere;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "liga" 1, "calt" 1, "kern" 1;
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+.noor-card {
+  background-color: var(--noor-surface);
+  border: 1px solid var(--noor-border);
+  border-radius: 1.35rem;
+  box-shadow: 0 10px 28px -14px rgba(18, 61, 50, 0.12);
+}
+
+.noor-starry-hero {
+  background: radial-gradient(circle at 80% 20%, rgba(22, 125, 96, 0.45) 0%, transparent 50%),
+              linear-gradient(160deg, #09221C 0%, #10352C 55%, #165B48 100%);
+  color: #FFFFFF;
+  position: relative;
+  overflow: hidden;
+}
+
+.noor-starry-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.14;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23C7A45B' stroke-width='1'%3E%3Cpath d='M40 6 L49 31 L74 40 L49 49 L40 74 L31 49 L6 40 L31 31 Z'/%3E%3Ccircle cx='40' cy='40' r='14'/%3E%3C/g%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+.noor-mushaf-ornate {
+  border: 6px double rgba(199, 164, 91, 0.65);
+  box-shadow: inset 0 0 0 2px rgba(22, 125, 96, 0.15), 0 18px 40px -18px rgba(18, 61, 50, 0.28);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23C7A45B' stroke-opacity='0.06' stroke-width='1'%3E%3Cpath d='M36 4 L44 28 L68 36 L44 44 L36 68 L28 44 L4 36 L28 28 Z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.noor-last-read {
+  background: linear-gradient(135deg, #0F3A2F 0%, #1A7F62 100%);
+  color: #FFFFFF;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Atmospheric Prayer Sky Circles (Fluid for 320px phones up to 4K) */
+.sky-circle {
+  width: clamp(2.35rem, 9vw, 3.25rem);
+  height: clamp(2.35rem, 9vw, 3.25rem);
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+  box-shadow: 0 6px 14px -4px rgba(0, 0, 0, 0.22);
+  border: 2px solid rgba(255, 255, 255, 0.75);
+}
+.sky-fajr    { background: linear-gradient(180deg, #1E3A5F 0%, #6FA3C7 70%, #F4C892 100%); }
+.sky-dhuhr   { background: linear-gradient(180deg, #2B82C9 0%, #7CC4F8 75%, #FFF3C4 100%); }
+.sky-asr     { background: linear-gradient(180deg, #D97724 0%, #F59E0B 65%, #FDE68A 100%); }
+.sky-maghrib { background: linear-gradient(180deg, #4C1D4B 0%, #C2415C 55%, #F59E0B 100%); }
+.sky-isha    { background: linear-gradient(180deg, #071915 0%, #123D32 65%, #1F6F58 100%); }
+
+.noor-badge-gold {
+  background-color: rgba(199, 164, 91, 0.16);
+  color: #9A7730;
+  border: 1px solid rgba(199, 164, 91, 0.35);
+}
+
+html.dark .noor-badge-gold {
+  color: #E2C483;
+}
+
+.noor-nav-active {
+  background-color: rgba(22, 125, 96, 0.14);
+  color: var(--noor-primary);
+  font-weight: 700;
+}
+
+html.dark .noor-nav-active {
+  color: #6CE0BC;
+  background-color: rgba(108, 224, 188, 0.12);
+}
+
+.ayah-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.9rem;
+  height: 1.9rem;
+  padding: 0 0.45rem;
+  border-radius: 9999px;
+  border: 1px solid var(--noor-gold);
+  color: var(--noor-gold);
+  font-size: 0.8rem;
+  font-family: 'Cairo', sans-serif;
+  margin-inline: 0.35rem;
+}
+
+/* Mobile Elevated Center Action Button */
+.noor-fab-center {
+  width: 3.35rem;
+  height: 3.35rem;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #167D60 0%, #123D32 100%);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: -1.65rem;
+  box-shadow: 0 8px 20px -4px rgba(22, 125, 96, 0.55);
+  border: 4px solid var(--noor-surface);
+}
+
+/* Floating Glassmorphic Pill Navigation (Header & Mobile Bottom Bar) */
+.noor-glass-pill {
+  background: linear-gradient(135deg, rgba(11, 38, 30, 0.92), rgba(18, 61, 50, 0.86));
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(199, 164, 91, 0.28);
+  box-shadow: 0 14px 38px -10px rgba(9, 34, 28, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+}
+
+.noor-pill-item {
+  color: rgba(242, 240, 232, 0.74);
+  border-radius: 9999px;
+  transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  border: 1px solid transparent;
+}
+
+.noor-pill-item:hover {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.noor-pill-item.active {
+  background: linear-gradient(135deg, rgba(22, 125, 96, 0.62), rgba(199, 164, 91, 0.22));
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  color: #FFFFFF;
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb { background: rgba(22, 125, 96, 0.35); border-radius: 999px; }
+
+/* Warm Paper (Sepia) Eye-Comfort Reading Mode */
+.noor-sepia-surface {
+  background-color: #F3E5C2 !important;
+  background-image: linear-gradient(180deg, rgba(255, 248, 230, 0.45), rgba(236, 217, 173, 0.35)) !important;
+  color: #3B2816 !important;
+  border-color: rgba(154, 107, 47, 0.48) !important;
+}
+
+.noor-sepia-surface .font-quran,
+.noor-sepia-surface p,
+.noor-sepia-surface h2,
+.noor-sepia-surface h3 {
+  color: #3B2816 !important;
+}
+
+.noor-sepia-surface .ayah-badge {
+  border-color: #9A6B2F !important;
+  color: #7C511E !important;
+}
+
+.noor-sepia-surface .bg-\[\#FAF8F1\],
+.noor-sepia-surface .dark\:bg-\[\#0F1E19\] {
+  background-color: #EFE0BA !important;
+}

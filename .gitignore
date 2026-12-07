@@ -1,0 +1,29 @@
+# macOS / Windows
+.DS_Store
+Thumbs.db
+._.DS_Store
+
+# Environment & live production secrets
+.env
+config/live.php
+
+# Build archives & unused raw source assets
+*.zip
+logo.png
+
+# Runtime sessions, caches & user uploads
+storage/sessions/*
+!storage/sessions/.gitkeep
+storage/cache/*
+!storage/cache/.gitkeep
+uploads/*
+!uploads/.gitkeep
+uploads/adhan/*
+!uploads/adhan/.gitkeep
+
+# Mobile build dependencies & generated bundle
+node_modules/
+mobile-www/
+android/app/build/
+android/.gradle/
+ios/App/Pods/

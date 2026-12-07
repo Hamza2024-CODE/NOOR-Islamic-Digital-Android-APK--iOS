@@ -1,0 +1,25 @@
+DirectoryIndex index.php
+AddDefaultCharset UTF-8
+AddType application/manifest+json .webmanifest
+Options -Indexes
+
+# Protect internal application, configuration, database, and storage files
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^(app|config|database|storage|resources)/ - [F,L]
+</IfModule>
+
+<FilesMatch "\.(sql|log|bak|env|ini|zip)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

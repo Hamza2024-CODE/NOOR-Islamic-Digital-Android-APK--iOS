@@ -1,0 +1,32 @@
+{
+  "id": "/",
+  "name": "NOOR — منصة نور الإسلامية",
+  "short_name": "NOOR | نور",
+  "description": "نورٌ يرافق يومك — القرآن الكريم، مواقيت الصلاة، الأذكار، السيرة النبوية، والمكتبة الإسلامية",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#09221C",
+  "theme_color": "#123D32",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
