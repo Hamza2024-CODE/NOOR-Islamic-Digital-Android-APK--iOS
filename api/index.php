@@ -80,6 +80,43 @@ if ($method === 'GET') {
                 'user' => Auth::user(),
             ]);
 
+        case 'app/version':
+            header('Access-Control-Allow-Origin: *');
+            header('Cache-Control: no-store, no-cache, must-revalidate');
+            $releaseFile = __DIR__ . '/../config/app_release.json';
+            $release = file_exists($releaseFile)
+                ? (json_decode(file_get_contents($releaseFile) ?: '{}', true) ?: [])
+                : [];
+            $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+            $host = $_SERVER['HTTP_HOST'] ?? 'noor-h.gt.tc';
+            $baseDir = rtrim(str_replace('\\', '/', dirname(dirname($_SERVER['SCRIPT_NAME'] ?? '/api/index.php'))), '/');
+            $baseUrl = $scheme . '://' . $host . $baseDir;
+
+            $apkLocal = file_exists(__DIR__ . '/../downloads/noor-android.apk');
+            $ipaLocal = file_exists(__DIR__ . '/../downloads/noor-ios.ipa');
+            $releasesPage = 'https://github.com/Hamza2024-CODE/NOOR-Islamic-Digital-Android-APK--iOS/releases';
+
+            $apkUrl = $apkLocal
+                ? ($baseUrl . '/downloads/noor-android.apk')
+                : ($release['android_apk_url'] ?? $releasesPage);
+            if (str_starts_with($apkUrl, './')) {
+                $apkUrl = $apkLocal ? ($baseUrl . substr($apkUrl, 1)) : $releasesPage;
+            }
+            $iosUrl = $ipaLocal
+                ? ($baseUrl . '/downloads/noor-ios.ipa')
+                : ($release['ios_url'] ?? $releasesPage);
+
+            jsonOut([
+                'ok' => true,
+                'version' => (string)($release['version'] ?? '1.0.0'),
+                'versionCode' => (int)($release['versionCode'] ?? 1),
+                'android_apk_url' => $apkUrl,
+                'ios_url' => $iosUrl,
+                'notes_ar' => (string)($release['notes_ar'] ?? ''),
+                'notes_fr' => (string)($release['notes_fr'] ?? ''),
+                'notes_en' => (string)($release['notes_en'] ?? ''),
+            ]);
+
         case 'sources':
             jsonOut(['ok' => true, 'data' => Repository::getContentSources()]);
 

@@ -215,13 +215,39 @@ $reciters = Repository::getReciters();
       </div>
     </div>
 
-    <div class="pt-3 border-t border-emerald-900/10 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
-      <div class="text-xs opacity-75">
-        <strong>NOOR v1.0.0</strong> • <?= $lang === 'ar' ? 'تصميم وتطوير: حمزة أبو بكر الصديق' : 'By Hamza Aboubakr Esseddik' ?>
+    <div class="pt-3 border-t border-emerald-900/10 dark:border-white/10 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/25">
+        <div>
+          <div class="text-sm font-extrabold flex items-center gap-2">
+            <i data-lucide="refresh-cw" class="w-4 h-4 text-amber-600 dark:text-amber-300"></i>
+            <span><?= $lang === 'fr' ? 'Mises à jour de l\'application' : ($lang === 'en' ? 'App Updates' : 'تحديثات التطبيق المباشرة') ?></span>
+          </div>
+          <div id="settings-update-status" class="text-xs opacity-75 mt-0.5">
+            <?= $lang === 'ar' ? 'الإصدار المثبّت: v1.0.0' : 'Installed version: v1.0.0' ?>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="NoorApp.checkForAppUpdates(true)"
+                  class="px-3.5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span><?= $lang === 'fr' ? 'Vérifier' : ($lang === 'en' ? 'Check for Updates' : 'فحص التحديثات') ?></span>
+          </button>
+          <button type="button" id="settings-download-update-btn" onclick="NoorApp.openUpdateDownload()"
+                  class="hidden px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 text-xs font-extrabold flex items-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span><?= $lang === 'ar' ? 'تحميل التحديث' : 'Download Update' ?></span>
+          </button>
+        </div>
       </div>
-      <button type="button" onclick="NoorSettings.resetDefaults()" class="px-3.5 py-2 rounded-xl border border-rose-500/40 text-rose-600 dark:text-rose-400 text-xs font-bold hover:bg-rose-500/10">
-        <?= $lang === 'ar' ? 'استعادة الإعدادات الافتراضية' : 'Reset Default Settings' ?>
-      </button>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <div class="text-xs opacity-75">
+          <strong id="settings-app-ver-lbl">NOOR v1.0.0</strong> • <?= $lang === 'ar' ? 'تصميم وتطوير: حمزة أبو بكر الصديق' : 'By Hamza Aboubakr Esseddik' ?>
+        </div>
+        <button type="button" onclick="NoorSettings.resetDefaults()" class="px-3.5 py-2 rounded-xl border border-rose-500/40 text-rose-600 dark:text-rose-400 text-xs font-bold hover:bg-rose-500/10">
+          <?= $lang === 'ar' ? 'استعادة الإعدادات الافتراضية' : 'Reset Default Settings' ?>
+        </button>
+      </div>
     </div>
   </section>
 </div>
@@ -283,6 +309,16 @@ window.NoorSettings = (function () {
 
     const apiInp = document.getElementById('settings-api-base');
     if (apiInp) apiInp.value = localStorage.getItem('noor_api_base') || 'https://noor-h.gt.tc';
+
+    if (window.NoorNative && window.NoorNative.getAppInfo) {
+      window.NoorNative.getAppInfo().then((info) => {
+        const verLbl = document.getElementById('settings-app-ver-lbl');
+        const updSt = document.getElementById('settings-update-status');
+        const v = info?.version || '1.0.0';
+        if (verLbl) verLbl.textContent = `NOOR v${v}`;
+        if (updSt) updSt.textContent = lang === 'ar' ? `الإصدار المثبّت: v${v}` : `Installed version: v${v}`;
+      }).catch(() => {});
+    }
   }
 
   function toggleTheme() { NoorApp.toggleTheme(); refreshUI(); }

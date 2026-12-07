@@ -93,6 +93,29 @@ $creditText = $lang === 'fr'
     </div>
   </div>
 
+  <!-- In-App Update Available Modal -->
+  <div id="app-update-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="noor-card max-w-md w-full p-6 space-y-4 border-2 border-amber-500/45 shadow-2xl text-center">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-800 text-amber-300 flex items-center justify-center shadow-lg">
+        <i data-lucide="download-cloud" class="w-7 h-7"></i>
+      </div>
+      <div class="space-y-1">
+        <div class="noor-badge-gold inline-block text-[11px] font-extrabold px-3 py-0.5 rounded-full" id="update-modal-version">v1.0.0</div>
+        <h3 class="text-xl font-extrabold"><?= $lang === 'fr' ? 'Mise à jour disponible' : ($lang === 'en' ? 'New App Update Available' : 'يتوفر تحديث جديد للتطبيق') ?></h3>
+        <p id="update-modal-notes" class="text-xs opacity-80 leading-relaxed pt-1"></p>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+        <button type="button" onclick="NoorApp.openUpdateDownload()" class="flex-1 py-3 px-4 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span><?= $lang === 'fr' ? 'Télécharger maintenant' : ($lang === 'en' ? 'Download Update' : 'تحميل التحديث الآن') ?></span>
+        </button>
+        <button type="button" onclick="NoorApp.closeUpdateModal()" class="py-3 px-4 rounded-xl bg-emerald-900/10 dark:bg-white/10 text-xs font-bold">
+          <?= $lang === 'fr' ? 'Plus tard' : ($lang === 'en' ? 'Later' : 'لاحقاً') ?>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Global Persistent Audio Player -->
   <div id="global-audio-bar" class="hidden fixed bottom-24 lg:bottom-4 inset-x-3 sm:inset-x-4 max-w-3xl mx-auto z-50 rounded-2xl bg-[#123D32] text-white shadow-2xl border border-amber-500/30 p-3" style="margin-bottom: env(safe-area-inset-bottom, 0px);">
     <div class="w-full bg-white/15 h-1 rounded-full mb-2 overflow-hidden">

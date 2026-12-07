@@ -1,0 +1,9 @@
+{
+  "version": "1.0.0",
+  "versionCode": 1,
+  "android_apk_url": "./downloads/noor-android.apk",
+  "ios_url": "https://github.com/Hamza2024-CODE/NOOR-Islamic-Digital-Android-APK--iOS/releases",
+  "notes_ar": "الإصدار الرسمي 1.0.0 — صفحة الإعدادات، التحقق من التحديثات، وتحسينات الأذان والقراءة",
+  "notes_fr": "Version officielle 1.0.0 — Paramètres, vérification des mises à jour et Adhan",
+  "notes_en": "Official release 1.0.0 — App Settings, in-app update checker, and Adhan improvements"
+}

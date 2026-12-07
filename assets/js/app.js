@@ -106,6 +106,12 @@ window.NoorApp = (function () {
     }
     initPwaInstall();
     applySepiaMode();
+    if (window.NoorNative && window.NoorNative.isNative) {
+      const lastCheck = Number(localStorage.getItem('noor_last_update_check') || 0);
+      if (Date.now() - lastCheck > 43200000) {
+        setTimeout(() => checkForAppUpdates(false), 2500);
+      }
+    }
     if (window.lucide) window.lucide.createIcons();
   }
 
@@ -1178,6 +1184,99 @@ window.NoorApp = (function () {
       : (state.lang === 'ar' ? 'تم إيقاف وضع الورق الدافئ' : 'Sepia reading mode disabled'));
   }
 
+  let pendingUpdateInfo = null;
+
+  function compareVersions(a, b) {
+    const pa = String(a || '0').split('.').map((n) => parseInt(n, 10) || 0);
+    const pb = String(b || '0').split('.').map((n) => parseInt(n, 10) || 0);
+    for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+      const diff = (pa[i] || 0) - (pb[i] || 0);
+      if (diff !== 0) return diff;
+    }
+    return 0;
+  }
+
+  async function checkForAppUpdates(manual = false) {
+    const statusEl = document.getElementById('settings-update-status');
+    const dlBtn = document.getElementById('settings-download-update-btn');
+    const verLbl = document.getElementById('settings-app-ver-lbl');
+
+    if (manual && statusEl) {
+      statusEl.textContent = state.lang === 'ar' ? 'جاري التحقق من التحديثات...' : 'Checking for updates...';
+    }
+
+    let currentVer = '1.0.0';
+    let currentBuild = 1;
+    let platform = 'android';
+    if (window.NoorNative && window.NoorNative.getAppInfo) {
+      const info = await window.NoorNative.getAppInfo();
+      currentVer = info.version || '1.0.0';
+      currentBuild = Number(info.build || 1);
+      platform = window.NoorNative.platform || 'android';
+    }
+    if (verLbl) verLbl.textContent = `NOOR v${currentVer}`;
+
+    try {
+      const res = await fetch(`./api/index.php?route=app/version&t=${Date.now()}`);
+      const json = await res.json();
+      localStorage.setItem('noor_last_update_check', String(Date.now()));
+      if (!json || !json.ok) throw new Error('bad_response');
+
+      const remoteCode = Number(json.versionCode || 1);
+      const remoteVer = String(json.version || '1.0.0');
+      const hasUpdate = remoteCode > currentBuild || compareVersions(remoteVer, currentVer) > 0;
+      const downloadUrl = platform === 'ios' ? json.ios_url : json.android_apk_url;
+
+      pendingUpdateInfo = { ...json, downloadUrl };
+
+      if (hasUpdate) {
+        if (statusEl) {
+          statusEl.textContent = state.lang === 'ar'
+            ? `يتوفر تحديث جديد: v${remoteVer} (الحالي v${currentVer})`
+            : `New update available: v${remoteVer} (current v${currentVer})`;
+        }
+        if (dlBtn) dlBtn.classList.remove('hidden');
+
+        const modal = document.getElementById('app-update-modal');
+        const mVer = document.getElementById('update-modal-version');
+        const mNotes = document.getElementById('update-modal-notes');
+        if (mVer) mVer.textContent = `v${remoteVer}`;
+        if (mNotes) mNotes.textContent = json[`notes_${state.lang}`] || json.notes_ar || '';
+        if (modal) modal.classList.remove('hidden');
+        if (window.lucide) window.lucide.createIcons();
+      } else if (manual) {
+        if (statusEl) {
+          statusEl.textContent = state.lang === 'ar'
+            ? `تطبيقك محدّث لآخر إصدار (v${currentVer}) ✓`
+            : `Your app is up to date (v${currentVer}) ✓`;
+        }
+        if (dlBtn) dlBtn.classList.add('hidden');
+        showToast(state.lang === 'ar' ? 'تطبيقك محدّث لآخر إصدار ✓' : 'App is up to date ✓');
+      }
+    } catch (_) {
+      if (manual && statusEl) {
+        statusEl.textContent = state.lang === 'ar'
+          ? 'تعذر الاتصال بخادم التحديثات. تحقق من الإنترنت أو رابط الخادم.'
+          : 'Could not reach update server. Check connection or Server URL.';
+      }
+    }
+  }
+
+  function openUpdateDownload() {
+    const fallback = 'https://github.com/Hamza2024-CODE/NOOR-Islamic-Digital-Android-APK--iOS/releases';
+    const url = (pendingUpdateInfo && pendingUpdateInfo.downloadUrl) || fallback;
+    if (window.NoorNative && window.NoorNative.openExternalUrl) {
+      window.NoorNative.openExternalUrl(url);
+    } else {
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+  }
+
+  function closeUpdateModal() {
+    const modal = document.getElementById('app-update-modal');
+    if (modal) modal.classList.add('hidden');
+  }
+
   document.addEventListener('DOMContentLoaded', init);
 
   return {
@@ -1220,6 +1319,9 @@ window.NoorApp = (function () {
     downloadOfflinePack,
     toggleAutoAzkar,
     triggerAzkarReminder,
-    installPwa
+    installPwa,
+    checkForAppUpdates,
+    openUpdateDownload,
+    closeUpdateModal
   };
 })();

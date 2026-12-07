@@ -110,6 +110,22 @@
     isNative: true,
     platform: cap.getPlatform ? cap.getPlatform() : 'native',
     scheduleNativePrayerNotifications,
+    async getAppInfo() {
+      try {
+        if (Plugins.App && Plugins.App.getInfo) {
+          return await Plugins.App.getInfo();
+        }
+      } catch (_) {}
+      return { version: '1.0.0', build: '1' };
+    },
+    openExternalUrl(url) {
+      if (!url) return;
+      try {
+        window.open(url, '_system');
+      } catch (_) {
+        window.location.href = url;
+      }
+    },
     async shareNative(title, text) {
       if (Plugins.Share) {
         await Plugins.Share.share({ title, text, dialogTitle: title });
