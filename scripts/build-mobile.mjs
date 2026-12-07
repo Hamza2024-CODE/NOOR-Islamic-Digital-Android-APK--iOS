@@ -743,7 +743,7 @@ function postProcessHtml(html, lang, page) {
     const tab = params.get('tab');
     if (tab && window.ToolsHub && ToolsHub.tab) ToolsHub.tab(tab);
     if (tab && window.NoorAcademy && NoorAcademy.tab) NoorAcademy.tab(tab);
-    const cat = params.get('category');
+    const cat = params.get('category') || (document.querySelectorAll('[data-azkar-cat]').length ? 'morning' : null);
     if (cat && document.querySelectorAll('[data-azkar-cat]').length) {
       document.querySelectorAll('[data-azkar-cat]').forEach(el => {
         el.classList.toggle('hidden', el.dataset.azkarCat !== cat);
