@@ -1,6 +1,8 @@
 DirectoryIndex index.php
 AddDefaultCharset UTF-8
 AddType application/manifest+json .webmanifest
+AddType application/vnd.android.package-archive .apk
+AddType application/octet-stream .ipa
 Options -Indexes
 
 # Protect internal application, configuration, database, and storage files

@@ -24,6 +24,8 @@ uploads/adhan/*
 # Mobile build dependencies & generated bundle
 node_modules/
 mobile-www/
+downloads/*.apk
+downloads/*.ipa
 android/app/build/
 android/.gradle/
 ios/App/Pods/

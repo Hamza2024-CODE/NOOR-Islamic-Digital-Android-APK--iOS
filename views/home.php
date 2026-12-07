@@ -275,6 +275,56 @@ $trackerLabel = $lang === 'fr' ? 'Suivi des prières' : ($lang === 'en' ? 'Praye
       </div>
     </div>
   </div>
+
+  <!-- Web-Only Mobile App Download Section (Auto-hidden inside APK / iOS App) -->
+  <?php
+  $apkLocal = file_exists(__DIR__ . '/../downloads/noor-android.apk');
+  $ipaLocal = file_exists(__DIR__ . '/../downloads/noor-ios.ipa');
+  $apkHref = $apkLocal ? './downloads/noor-android.apk' : 'https://github.com/Hamza2024-CODE/NOOR-Islamic-Digital-Android-APK--iOS/releases';
+  $ipaHref = $ipaLocal ? './downloads/noor-ios.ipa' : 'https://github.com/Hamza2024-CODE/NOOR-Islamic-Digital-Android-APK--iOS/releases';
+  ?>
+  <section class="web-only-download-banner noor-starry-hero rounded-3xl p-5 sm:p-7 shadow-xl">
+    <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+      <div class="space-y-2">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/35 text-amber-200 text-xs font-bold">
+          <i data-lucide="smartphone" class="w-4 h-4"></i>
+          <span><?= $lang === 'fr' ? 'Application Mobile Officielle' : ($lang === 'en' ? 'Official Mobile App' : 'تطبيق الهاتف الرسمي (Android & iOS)') ?></span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-white">
+          <?= $lang === 'fr' ? 'Téléchargez l\'application NOOR sur votre téléphone' : ($lang === 'en' ? 'Download the NOOR Mobile App' : 'حمّل تطبيق نور على هاتفك الآن') ?>
+        </h2>
+        <p class="text-xs sm:text-sm text-emerald-100/85 max-w-2xl">
+          <?= $lang === 'fr'
+            ? 'Profitez des horaires de prière, du Saint Coran hors-ligne, de la Qibla et des rappels d\'Adhan.'
+            : ($lang === 'en'
+              ? 'Enjoy offline Quran reading, accurate prayer alerts, Qibla compass, and Azkar right on your device.'
+              : 'تصفح القرآن الكريم، مواقيت الصلاة مع تنبيهات الأذان، الأذكار والقبلة بتجربة تطبيق سريعة ومستقلة.') ?>
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3 shrink-0">
+        <a href="<?= htmlspecialchars($apkHref) ?>" <?= $apkLocal ? 'download="NOOR-Islamic-Platform.apk"' : 'target="_blank" rel="noopener noreferrer"' ?>
+           class="px-5 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-extrabold text-xs sm:text-sm flex items-center gap-2 shadow-lg transition">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span><?= $lang === 'fr' ? 'Télécharger Android (APK)' : ($lang === 'en' ? 'Download Android (APK)' : 'تحميل للأندرويد (APK)') ?></span>
+        </a>
+
+        <?php if ($ipaLocal): ?>
+          <a href="<?= htmlspecialchars($ipaHref) ?>" download="NOOR-Islamic-Platform.ipa"
+             class="px-5 py-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white border border-white/25 font-extrabold text-xs sm:text-sm flex items-center gap-2 transition">
+            <i data-lucide="apple" class="w-4 h-4"></i>
+            <span><?= $lang === 'fr' ? 'Télécharger iOS (IPA)' : ($lang === 'en' ? 'Download iOS (IPA)' : 'تحميل للآيفون (IPA)') ?></span>
+          </a>
+        <?php else: ?>
+          <button type="button" onclick="NoorApp.installPwa()"
+                  class="px-5 py-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white border border-white/25 font-extrabold text-xs sm:text-sm flex items-center gap-2 transition">
+            <i data-lucide="plus-square" class="w-4 h-4"></i>
+            <span><?= $lang === 'fr' ? 'Installer sur iPhone (iOS)' : ($lang === 'en' ? 'Install on iPhone (iOS)' : 'تثبيت على آيفون (iOS)') ?></span>
+          </button>
+        <?php endif; ?>
+      </div>
+    </div>
+  </section>
 </div>
 
 <script>

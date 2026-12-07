@@ -127,6 +127,7 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     initNativeShell();
+    document.querySelectorAll('.web-only-download-banner').forEach((el) => el.classList.add('hidden'));
     // Hook into NoorPrayer calculation results if present
     setTimeout(() => {
       try {
