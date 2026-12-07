@@ -1,0 +1,58 @@
+workflows:
+  noor-android-apk:
+    name: NOOR Android APK
+    max_build_duration: 30
+    instance_type: linux_x2
+    environment:
+      node: 22
+      java: 21
+    scripts:
+      - name: Install npm dependencies and sync Capacitor
+        script: |
+          npm ci
+          npm run cap:sync
+      - name: Build Android Debug APK
+        script: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+    artifacts:
+      - android/app/build/outputs/apk/debug/*.apk
+
+  noor-ios-ipa:
+    name: NOOR iOS App (Unsigned IPA)
+    max_build_duration: 45
+    instance_type: mac_mini_m2
+    environment:
+      node: 22
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Install npm dependencies and sync Capacitor
+        script: |
+          npm ci
+          npm run cap:sync
+      - name: Install CocoaPods
+        script: |
+          cd ios/App
+          pod install
+      - name: Archive iOS App (Unsigned)
+        script: |
+          cd ios/App
+          xcodebuild -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -archivePath build/NOOR.xcarchive \
+            archive \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+      - name: Package Unsigned IPA
+        script: |
+          mkdir -p ios/App/build/Payload
+          cp -r ios/App/build/NOOR.xcarchive/Products/Applications/App.app ios/App/build/Payload/
+          cd ios/App/build
+          zip -r NOOR-unsigned.ipa Payload
+    artifacts:
+      - ios/App/build/*.ipa
