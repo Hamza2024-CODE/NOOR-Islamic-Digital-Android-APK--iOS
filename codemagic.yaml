@@ -9,10 +9,12 @@ workflows:
     scripts:
       - name: Install npm dependencies and sync Capacitor
         script: |
-          npm ci
+          set -e
+          npm install --no-audit --no-fund
           npm run cap:sync
       - name: Build Android Debug APK
         script: |
+          set -e
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
@@ -30,14 +32,17 @@ workflows:
     scripts:
       - name: Install npm dependencies and sync Capacitor
         script: |
-          npm ci
+          set -e
+          npm install --no-audit --no-fund
           npm run cap:sync
       - name: Install CocoaPods
         script: |
+          set -e
           cd ios/App
           pod install
       - name: Archive iOS App (Unsigned)
         script: |
+          set -e
           cd ios/App
           xcodebuild -workspace App.xcworkspace \
             -scheme App \
@@ -50,6 +55,7 @@ workflows:
             CODE_SIGNING_ALLOWED=NO
       - name: Package Unsigned IPA
         script: |
+          set -e
           mkdir -p ios/App/build/Payload
           cp -r ios/App/build/NOOR.xcarchive/Products/Applications/App.app ios/App/build/Payload/
           cd ios/App/build
