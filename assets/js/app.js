@@ -20,6 +20,7 @@ window.NoorApp = (function () {
   };
 
   let audioUnlocked = false;
+  let isUnlockingAudio = false;
   let lastAdhanAudioUrl = localStorage.getItem('noor_adhan_url') || 'https://www.islamcan.com/audio/adhan/azan1.mp3';
 
   function unlockAudio() {
@@ -37,19 +38,29 @@ window.NoorApp = (function () {
         osc.start();
         osc.stop(ctx.currentTime + 0.02);
       }
-      if (!state.audio.src) {
+      if (!state.audio.src && !state.currentTrack && !state.isPlaying) {
+        isUnlockingAudio = true;
         state.audio.muted = true;
         state.audio.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
         state.audio.play().then(() => {
           state.audio.pause();
           state.audio.currentTime = 0;
+          state.audio.removeAttribute('src');
+          state.audio.load();
           state.audio.muted = false;
-        }).catch(() => { state.audio.muted = false; });
+          isUnlockingAudio = false;
+        }).catch(() => {
+          state.audio.removeAttribute('src');
+          state.audio.muted = false;
+          isUnlockingAudio = false;
+        });
       }
       audioUnlocked = true;
       localStorage.setItem('noor_audio_armed', '1');
       updateAdhanArmBadge();
-    } catch (_) {}
+    } catch (_) {
+      isUnlockingAudio = false;
+    }
   }
 
   function updateAdhanArmBadge() {
@@ -65,15 +76,24 @@ window.NoorApp = (function () {
 
   async function enableAutoAdhan() {
     unlockAudio();
-    // Unlock HTMLAudio element within direct user gesture
-    try {
-      state.audio.muted = true;
-      state.audio.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
-      await state.audio.play();
-      state.audio.pause();
-      state.audio.muted = false;
-    } catch (_) {
-      state.audio.muted = false;
+    // Unlock HTMLAudio element within direct user gesture without revealing global player bar
+    if (!state.audio.src && !state.currentTrack && !state.isPlaying) {
+      try {
+        isUnlockingAudio = true;
+        state.audio.muted = true;
+        state.audio.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+        await state.audio.play();
+        state.audio.pause();
+        state.audio.currentTime = 0;
+        state.audio.removeAttribute('src');
+        state.audio.load();
+        state.audio.muted = false;
+      } catch (_) {
+        state.audio.removeAttribute('src');
+        state.audio.muted = false;
+      } finally {
+        isUnlockingAudio = false;
+      }
     }
     if ('Notification' in window && Notification.permission === 'default') {
       try { await Notification.requestPermission(); } catch (_) {}
@@ -165,6 +185,9 @@ window.NoorApp = (function () {
     const progressEl = document.getElementById('audio-progress');
 
     state.audio.addEventListener('play', () => {
+      if (isUnlockingAudio || !state.currentTrack || (state.audio.src || '').startsWith('data:audio/wav')) {
+        return;
+      }
       state.isPlaying = true;
       if (bar) bar.classList.remove('hidden');
       if (playBtn) playBtn.innerHTML = '<i data-lucide="pause" class="w-5 h-5"></i>';
@@ -172,6 +195,7 @@ window.NoorApp = (function () {
     });
 
     state.audio.addEventListener('pause', () => {
+      if (isUnlockingAudio) return;
       state.isPlaying = false;
       if (playBtn) playBtn.innerHTML = '<i data-lucide="play" class="w-5 h-5"></i>';
       if (window.lucide) window.lucide.createIcons();
@@ -213,7 +237,7 @@ window.NoorApp = (function () {
   }
 
   function togglePlay() {
-    if (!state.audio.src) return;
+    if (!state.audio.src || !state.currentTrack) return;
     if (state.audio.paused) state.audio.play();
     else state.audio.pause();
   }
@@ -232,6 +256,9 @@ window.NoorApp = (function () {
     state.audio.pause();
     state.audio.onended = null;
     state.audio.onerror = null;
+    state.currentTrack = null;
+    state.audio.removeAttribute('src');
+    state.audio.load();
     state.isPlaying = false;
     if ('speechSynthesis' in window) {
       try { window.speechSynthesis.cancel(); } catch (_) {}
@@ -384,6 +411,10 @@ window.NoorApp = (function () {
       state.audio.onerror = () => tryNext(idx + 1);
       state.audio.onended = playDua;
       state.currentTrack = { url: urls[idx], title: `أذان ${localized}`, speaker: 'NOOR Prayer Alert' };
+      const titleEl = document.getElementById('audio-title');
+      const speakerEl = document.getElementById('audio-speaker');
+      if (titleEl) titleEl.textContent = state.currentTrack.title;
+      if (speakerEl) speakerEl.textContent = state.currentTrack.speaker;
       state.audio.muted = false;
       state.audio.src = urls[idx];
       const p = state.audio.play();
@@ -825,8 +856,10 @@ window.NoorApp = (function () {
     const bar = document.getElementById('global-audio-bar');
     const titleEl = document.getElementById('audio-title');
     const speakerEl = document.getElementById('audio-speaker');
+    const trackTitle = chunkText.slice(0, 45) + (chunkText.length > 45 ? '...' : '');
+    state.currentTrack = { url: gtxUrl, title: trackTitle, speaker: 'NOOR Audio Reader' };
     if (bar) bar.classList.remove('hidden');
-    if (titleEl) titleEl.textContent = chunkText.slice(0, 45) + (chunkText.length > 45 ? '...' : '');
+    if (titleEl) titleEl.textContent = trackTitle;
     if (speakerEl) speakerEl.textContent = 'NOOR Audio Reader';
 
     let triedFallback = false;
