@@ -1,4 +1,4 @@
-const CACHE_NAME = 'noor-v14';
+const CACHE_NAME = 'noor-v15';
 const CORE_ASSETS = [
   './assets/css/noor.css',
   './assets/js/prayer-calc.js',

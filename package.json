@@ -1,6 +1,6 @@
 {
   "name": "noor-islamic-platform",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "NOOR — منصة نور الإسلامية الرقمية (Android APK & iOS Capacitor App)",
   "private": true,
   "scripts": {

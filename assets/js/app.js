@@ -163,6 +163,17 @@ window.NoorApp = (function () {
   }
 
   function registerSW() {
+    if (window.NoorNative && window.NoorNative.isNative) {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations()
+          .then((regs) => regs.forEach((r) => r.unregister()))
+          .catch(() => {});
+      }
+      if ('caches' in window) {
+        caches.keys().then((keys) => keys.forEach((k) => caches.delete(k))).catch(() => {});
+      }
+      return;
+    }
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
@@ -1229,6 +1240,44 @@ window.NoorApp = (function () {
     return 0;
   }
 
+  async function fetchWithTimeout(url, options = {}, timeoutMs = 6000) {
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+    try {
+      const opts = controller ? { ...options, signal: controller.signal } : options;
+      return await fetch(url, opts);
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  function normalizeReleasePayload(raw, apiBase) {
+    if (!raw || typeof raw !== 'object') return null;
+    if (raw.content && raw.encoding === 'base64') {
+      try {
+        const decoded = atob(String(raw.content).replace(/\s+/g, ''));
+        raw = JSON.parse(decoded);
+      } catch (_) {
+        return null;
+      }
+    }
+    if (!raw.version) return null;
+    let apkUrl = raw.android_apk_url || 'https://github.com/Hamza2024-CODE/NOOR-Islamic-Digital-Android-APK--iOS/releases';
+    if (typeof apkUrl === 'string' && apkUrl.startsWith('./')) {
+      apkUrl = `${apiBase}/${apkUrl.slice(2)}`;
+    }
+    return {
+      ok: true,
+      version: String(raw.version),
+      versionCode: Number(raw.versionCode || 1),
+      android_apk_url: apkUrl,
+      ios_url: raw.ios_url || 'https://github.com/Hamza2024-CODE/NOOR-Islamic-Digital-Android-APK--iOS/releases',
+      notes_ar: raw.notes_ar || '',
+      notes_fr: raw.notes_fr || '',
+      notes_en: raw.notes_en || ''
+    };
+  }
+
   async function checkForAppUpdates(manual = false) {
     const statusEl = document.getElementById('settings-update-status');
     const dlBtn = document.getElementById('settings-download-update-btn');
@@ -1238,53 +1287,49 @@ window.NoorApp = (function () {
       statusEl.textContent = state.lang === 'ar' ? 'جاري التحقق من التحديثات...' : 'Checking for updates...';
     }
 
-    let currentVer = '1.0.0';
-    let currentBuild = 1;
+    let currentVer = '1.0.1';
+    let currentBuild = 2;
     let platform = 'android';
     if (window.NoorNative && window.NoorNative.getAppInfo) {
       const info = await window.NoorNative.getAppInfo();
-      currentVer = info.version || '1.0.0';
-      currentBuild = Number(info.build || 1);
+      currentVer = info.version || '1.0.1';
+      currentBuild = Number(info.build || 2);
       platform = window.NoorNative.platform || 'android';
     }
     if (verLbl) verLbl.textContent = `NOOR v${currentVer}`;
 
     try {
       const apiBase = (localStorage.getItem('noor_api_base') || 'https://noor-h.gt.tc').replace(/\/+$/, '');
+      const t = Date.now();
+      const candidates = [
+        { url: `./api/index.php?route=app/version&t=${t}`, timeout: 4000, requireJsonCt: true },
+        { url: `${apiBase}/config/app_release.json?t=${t}`, timeout: 4000, requireJsonCt: false },
+        { url: `https://raw.githubusercontent.com/Hamza2024-CODE/NOOR-Islamic-Digital-Android-APK--iOS/main/config/app_release.json?t=${t}`, timeout: 6500, requireJsonCt: false },
+        { url: `https://cdn.jsdelivr.net/gh/Hamza2024-CODE/NOOR-Islamic-Digital-Android-APK--iOS@main/config/app_release.json?t=${t}`, timeout: 6500, requireJsonCt: false },
+        {
+          url: `https://api.github.com/repos/Hamza2024-CODE/NOOR-Islamic-Digital-Android-APK--iOS/contents/config/app_release.json?ref=main`,
+          timeout: 6500,
+          requireJsonCt: false,
+          options: { headers: { Accept: 'application/vnd.github.raw+json' } }
+        }
+      ];
+
       let json = null;
-
-      // 1. Try custom/self-hosted API endpoint (only accept real JSON, ignore InfinityFree /aes.js HTML)
-      try {
-        const res = await fetch(`./api/index.php?route=app/version&t=${Date.now()}`);
-        const ct = (res.headers.get('content-type') || '').toLowerCase();
-        if (res.ok && ct.includes('json')) {
-          const parsed = await res.json();
-          if (parsed && parsed.ok) json = parsed;
-        }
-      } catch (_) {}
-
-      // 2. Fallback to GitHub Raw release manifest (CORS-friendly, bypasses InfinityFree /aes.js challenge)
-      if (!json) {
-        const ghRes = await fetch(`https://raw.githubusercontent.com/Hamza2024-CODE/NOOR-Islamic-Digital-Android-APK--iOS/main/config/app_release.json?t=${Date.now()}`);
-        if (ghRes.ok) {
-          const ghData = await ghRes.json();
-          if (ghData && ghData.version) {
-            let apkUrl = ghData.android_apk_url || 'https://github.com/Hamza2024-CODE/NOOR-Islamic-Digital-Android-APK--iOS/releases';
-            if (apkUrl.startsWith('./')) {
-              apkUrl = `${apiBase}/${apkUrl.slice(2)}`;
-            }
-            json = {
-              ok: true,
-              version: ghData.version,
-              versionCode: ghData.versionCode || 1,
-              android_apk_url: apkUrl,
-              ios_url: ghData.ios_url || 'https://github.com/Hamza2024-CODE/NOOR-Islamic-Digital-Android-APK--iOS/releases',
-              notes_ar: ghData.notes_ar || '',
-              notes_fr: ghData.notes_fr || '',
-              notes_en: ghData.notes_en || ''
-            };
+      for (const item of candidates) {
+        try {
+          const res = await fetchWithTimeout(item.url, { cache: 'no-store', ...(item.options || {}) }, item.timeout);
+          if (!res || !res.ok) continue;
+          const ct = (res.headers.get('content-type') || '').toLowerCase();
+          if (item.requireJsonCt && !ct.includes('json')) continue;
+          const text = await res.text();
+          if (!text || text.trim().startsWith('<')) continue;
+          const parsed = JSON.parse(text);
+          const normalized = normalizeReleasePayload(parsed, apiBase);
+          if (normalized && normalized.ok) {
+            json = normalized;
+            break;
           }
-        }
+        } catch (_) {}
       }
 
       localStorage.setItem('noor_last_update_check', String(Date.now()));
