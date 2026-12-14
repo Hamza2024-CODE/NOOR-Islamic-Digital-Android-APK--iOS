@@ -168,11 +168,16 @@ $reciters = Repository::getReciters();
           <i data-lucide="bell" class="w-4 h-4"></i>
           <span><?= $lang === 'ar' ? 'تفعيل التنبيهات والصوت' : 'Enable Alerts' ?></span>
         </button>
+        <button type="button" onclick="NoorApp.testPrayerNotification()" class="px-3.5 py-2.5 rounded-xl bg-emerald-700/15 text-emerald-800 dark:text-emerald-200 text-xs font-bold flex items-center gap-1.5">
+          <i data-lucide="bell-ring" class="w-4 h-4"></i>
+          <span><?= $lang === 'ar' ? 'اختبار الإشعار' : 'Test Alert' ?></span>
+        </button>
         <button type="button" onclick="NoorSettings.testAdhan()" class="px-3.5 py-2.5 rounded-xl bg-amber-500/20 text-amber-900 dark:text-amber-300 text-xs font-bold flex items-center gap-1.5">
           <i data-lucide="volume-2" class="w-4 h-4"></i>
           <span><?= $lang === 'ar' ? 'تجربة الأذان' : 'Test Adhan' ?></span>
         </button>
       </div>
+      <div id="settings-notif-status" class="sm:col-span-2 text-xs font-semibold opacity-75"></div>
     </div>
 
     <label class="flex items-center justify-between p-3.5 rounded-2xl bg-emerald-900/5 dark:bg-white/5 cursor-pointer">
@@ -223,7 +228,7 @@ $reciters = Repository::getReciters();
             <span><?= $lang === 'fr' ? 'Mises à jour de l\'application' : ($lang === 'en' ? 'App Updates' : 'تحديثات التطبيق المباشرة') ?></span>
           </div>
           <div id="settings-update-status" class="text-xs opacity-75 mt-0.5">
-            <?= $lang === 'ar' ? 'الإصدار المثبّت: v1.0.0' : 'Installed version: v1.0.0' ?>
+            <?= $lang === 'ar' ? 'الإصدار المثبّت: v1.0.2' : 'Installed version: v1.0.2' ?>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -242,7 +247,7 @@ $reciters = Repository::getReciters();
 
       <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
         <div class="text-xs opacity-75">
-          <strong id="settings-app-ver-lbl">NOOR v1.0.0</strong> • <?= $lang === 'ar' ? 'تصميم وتطوير: حمزة أبو بكر الصديق' : 'By Hamza Aboubakr Esseddik' ?>
+          <strong id="settings-app-ver-lbl">NOOR v1.0.2</strong> • <?= $lang === 'ar' ? 'تصميم وتطوير: حمزة أبو بكر الصديق' : 'By Hamza Aboubakr Esseddik' ?>
         </div>
         <button type="button" onclick="NoorSettings.resetDefaults()" class="px-3.5 py-2 rounded-xl border border-rose-500/40 text-rose-600 dark:text-rose-400 text-xs font-bold hover:bg-rose-500/10">
           <?= $lang === 'ar' ? 'استعادة الإعدادات الافتراضية' : 'Reset Default Settings' ?>
@@ -314,9 +319,23 @@ window.NoorSettings = (function () {
       window.NoorNative.getAppInfo().then((info) => {
         const verLbl = document.getElementById('settings-app-ver-lbl');
         const updSt = document.getElementById('settings-update-status');
-        const v = info?.version || '1.0.0';
+        const v = info?.version || '1.0.2';
         if (verLbl) verLbl.textContent = `NOOR v${v}`;
         if (updSt) updSt.textContent = lang === 'ar' ? `الإصدار المثبّت: v${v}` : `Installed version: v${v}`;
+      }).catch(() => {});
+    }
+
+    if (window.NoorNative && window.NoorNative.getNotificationDiagnostics) {
+      window.NoorNative.getNotificationDiagnostics().then((diag) => {
+        const stEl = document.getElementById('settings-notif-status');
+        if (!stEl || !diag) return;
+        if (diag.display === 'granted') {
+          stEl.textContent = diag.exactAlarm === 'denied'
+            ? (lang === 'ar' ? `الإشعارات مفعّلة (${diag.pendingCount} مجدول) — يُنصح بتفعيل إذن المنبه الدقيق` : `Alerts active (${diag.pendingCount}) — enable exact alarm`)
+            : (lang === 'ar' ? `إشعارات الصلاة مفعّلة ✓ (${diag.pendingCount} إشعار مجدول)` : `Prayer alerts active ✓ (${diag.pendingCount} scheduled)`);
+        } else if (diag.display === 'denied') {
+          stEl.textContent = lang === 'ar' ? 'الإشعارات مرفوضة من إعدادات الجهاز — اضغط تفعيل أو امنح الإذن من الإعدادات' : 'Notifications denied in device settings';
+        }
       }).catch(() => {});
     }
   }

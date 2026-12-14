@@ -95,7 +95,12 @@ window.NoorApp = (function () {
         isUnlockingAudio = false;
       }
     }
-    if ('Notification' in window && Notification.permission === 'default') {
+    if (window.NoorNative && window.NoorNative.enablePrayerNotifications) {
+      try {
+        const res = await window.NoorNative.enablePrayerNotifications(state.prayers);
+        updateNotificationStatusUI(res);
+      } catch (_) {}
+    } else if ('Notification' in window && Notification.permission === 'default') {
       try { await Notification.requestPermission(); } catch (_) {}
     }
     updateAdhanArmBadge();
@@ -570,7 +575,49 @@ window.NoorApp = (function () {
     );
   }
 
+  function updateNotificationStatusUI(info) {
+    const statusEl = document.getElementById('notif-status');
+    const settingsStatusEl = document.getElementById('settings-notif-status');
+    if (!info) return;
+    let msg = '';
+    if (info.display === 'granted') {
+      const cnt = Number(info.scheduledCount || info.pendingCount || 0);
+      if (info.exactAlarm === 'denied') {
+        msg = state.lang === 'ar'
+          ? `الإشعارات مفعّلة، يرجى السماح بالمنبه الدقيق من إعدادات النظام (${cnt} إشعار مجدول)`
+          : `Notifications enabled, please allow exact alarms in system settings (${cnt} scheduled)`;
+      } else {
+        msg = state.lang === 'ar'
+          ? `مفعّلة ✓ (${cnt || 35} إشعار صلاة مجدول للأيام القادمة)`
+          : `Enabled ✓ (${cnt || 35} prayer alerts scheduled)`;
+      }
+    } else if (info.display === 'denied') {
+      msg = state.lang === 'ar'
+        ? 'تم رفض إذن الإشعارات — يرجى تفعيله من إعدادات التطبيق في الهاتف'
+        : 'Notifications denied — enable in device app settings';
+    } else {
+      msg = String(info.display || '');
+    }
+    if (statusEl) statusEl.textContent = msg;
+    if (settingsStatusEl) settingsStatusEl.textContent = msg;
+  }
+
   async function requestNotificationPermission() {
+    if (window.NoorNative && window.NoorNative.enablePrayerNotifications) {
+      const res = await window.NoorNative.enablePrayerNotifications(state.prayers);
+      updateNotificationStatusUI(res);
+      if (res && res.display === 'granted') {
+        showToast(state.lang === 'ar'
+          ? `تم تفعيل وجدولة ${res.scheduledCount || 35} إشعار صلاة لـ 7 أيام ✓`
+          : `Prayer alerts scheduled (${res.scheduledCount || 35}) ✓`);
+      } else {
+        showToast(state.lang === 'ar'
+          ? 'يرجى السماح بالإشعارات من إعدادات الهاتف'
+          : 'Please allow notifications in phone settings');
+      }
+      return;
+    }
+
     if (!('Notification' in window)) {
       alert('Notifications are not supported in this browser.');
       return;
@@ -581,9 +628,22 @@ window.NoorApp = (function () {
     if (perm === 'granted') {
       new Notification('NOOR | منصة نور', {
         body: state.lang === 'ar' ? 'تم تفعيل تنبيهات مواقيت الصلاة بنجاح' : 'Prayer notifications enabled!',
-        icon: './assets/icons/noor-icon.svg'
+        icon: './assets/icons/icon-192.png'
       });
     }
+  }
+
+  async function testPrayerNotification() {
+    if (window.NoorNative && window.NoorNative.testPrayerNotification) {
+      const res = await window.NoorNative.testPrayerNotification();
+      if (res && res.ok) {
+        showToast(state.lang === 'ar' ? 'سيصلك إشعار تجريبي خلال ثانيتين ✓' : 'Test notification will arrive in 2s ✓');
+      } else {
+        showToast(state.lang === 'ar' ? 'تعذر الإرسال: يرجى منح إذن الإشعارات للتطبيق' : 'Permission required for notifications');
+      }
+      return;
+    }
+    await requestNotificationPermission();
   }
 
   // --- Quran Reader ---
@@ -1287,13 +1347,13 @@ window.NoorApp = (function () {
       statusEl.textContent = state.lang === 'ar' ? 'جاري التحقق من التحديثات...' : 'Checking for updates...';
     }
 
-    let currentVer = '1.0.1';
-    let currentBuild = 2;
+    let currentVer = '1.0.2';
+    let currentBuild = 3;
     let platform = 'android';
     if (window.NoorNative && window.NoorNative.getAppInfo) {
       const info = await window.NoorNative.getAppInfo();
-      currentVer = info.version || '1.0.1';
-      currentBuild = Number(info.build || 2);
+      currentVer = info.version || '1.0.2';
+      currentBuild = Number(info.build || 3);
       platform = window.NoorNative.platform || 'android';
     }
     if (verLbl) verLbl.textContent = `NOOR v${currentVer}`;
@@ -1406,6 +1466,8 @@ window.NoorApp = (function () {
     setOffsets,
     detectLocation,
     requestNotificationPermission,
+    testPrayerNotification,
+    showToast,
     loadSurahs,
     loadSurah,
     toggleMushafMode,

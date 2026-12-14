@@ -456,34 +456,108 @@ $fiqhCards = $kb['fiqh_cards'];
     </div>
   </section>
 
-  <!-- 8. Dawah Card Generator -->
-  <section id="tools-tab-cards" class="tools-panel <?= $activeTab === 'cards' ? '' : 'hidden' ?> max-w-4xl mx-auto">
-    <div class="noor-card p-6 grid md:grid-cols-2 gap-6 items-center">
-      <div class="space-y-3 text-xs">
-        <h2 class="text-lg font-extrabold"><?= $lang === 'ar' ? 'مصمم البطاقات الدعوية' : 'Dawah Card Designer' ?></h2>
+  <!-- 8. Dawah Card Studio -->
+  <section id="tools-tab-cards" class="tools-panel <?= $activeTab === 'cards' ? '' : 'hidden' ?> max-w-5xl mx-auto">
+    <div class="noor-card p-5 sm:p-7 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-900/10 dark:border-white/10 pb-4">
         <div>
-          <label class="block font-bold mb-1"><?= $lang === 'ar' ? 'نص الآية أو الذكر أو الحديث' : 'Verse / Dua / Hadith Text' ?></label>
-          <textarea id="dc-text" rows="3" oninput="ToolsHub.drawCard()" class="w-full px-3 py-2 rounded-xl bg-emerald-900/5 dark:bg-white/5 border border-emerald-900/15">فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا</textarea>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[11px] font-extrabold mb-1">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>HD PNG • 1080px</span>
+          </div>
+          <h2 class="text-lg sm:text-xl font-extrabold"><?= $lang === 'ar' ? 'استوديو البطاقات الدعوية' : 'Dawah Card Studio' ?></h2>
         </div>
-        <div>
-          <label class="block font-bold mb-1"><?= $lang === 'ar' ? 'المصدر' : 'Source' ?></label>
-          <input type="text" id="dc-ref" value="سورة الشرح : 5-6" oninput="ToolsHub.drawCard()" class="w-full px-3 py-2 rounded-xl bg-emerald-900/5 dark:bg-white/5 border border-emerald-900/15">
+        <div class="flex flex-wrap items-center gap-1.5 text-xs font-bold">
+          <button type="button" onclick="ToolsHub.setCardRatio('1:1')" id="dc-ratio-1:1" class="dc-ratio-btn px-3 py-1.5 rounded-xl bg-emerald-800 text-white">1:1 <?= $lang === 'ar' ? 'مربع' : 'Square' ?></button>
+          <button type="button" onclick="ToolsHub.setCardRatio('4:5')" id="dc-ratio-4:5" class="dc-ratio-btn px-3 py-1.5 rounded-xl bg-emerald-900/10 dark:bg-white/10">4:5 <?= $lang === 'ar' ? 'منشور' : 'Post' ?></button>
+          <button type="button" onclick="ToolsHub.setCardRatio('9:16')" id="dc-ratio-9:16" class="dc-ratio-btn px-3 py-1.5 rounded-xl bg-emerald-900/10 dark:bg-white/10">9:16 <?= $lang === 'ar' ? 'ستوري' : 'Story' ?></button>
         </div>
-        <div>
-          <label class="block font-bold mb-1"><?= $lang === 'ar' ? 'نمط التصميم' : 'Theme' ?></label>
-          <select id="dc-theme" onchange="ToolsHub.drawCard()" class="w-full px-3 py-2 rounded-xl bg-emerald-900/5 dark:bg-white/10 border border-emerald-900/15 font-bold">
-            <option value="emerald">الأخضر الملكي الليلي</option>
-            <option value="ivory">العاجي والذهبي</option>
-            <option value="dark">الأسود الفخم</option>
-          </select>
-        </div>
-        <button onclick="ToolsHub.downloadCard()" class="w-full py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold flex items-center justify-center gap-2">
-          <i data-lucide="download" class="w-4 h-4"></i>
-          <span><?= $lang === 'ar' ? 'تحميل البطاقة (PNG)' : 'Download Card (PNG)' ?></span>
-        </button>
       </div>
-      <div class="flex justify-center">
-        <canvas id="dawah-canvas" width="600" height="600" class="w-full max-w-[340px] rounded-2xl shadow-xl border border-amber-500/35"></canvas>
+
+      <!-- Ready-made Islamic Presets -->
+      <div class="space-y-1.5">
+        <div class="text-xs font-bold opacity-75"><?= $lang === 'ar' ? 'قوالب دعوية جاهزة (اختر بضغطة واحدة):' : 'Quick Islamic Presets:' ?></div>
+        <div id="dc-presets-bar" class="flex flex-nowrap overflow-x-auto no-scrollbar gap-2 pb-1"></div>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-6 items-start">
+        <!-- Controls Column -->
+        <div class="lg:col-span-6 space-y-4 text-xs">
+          <div>
+            <label class="block font-bold mb-1"><?= $lang === 'ar' ? 'نص الآية أو الذكر أو الحديث' : 'Verse / Dua / Hadith Text' ?></label>
+            <textarea id="dc-text" rows="3" oninput="ToolsHub.drawCard()" class="w-full px-3.5 py-2.5 rounded-xl bg-emerald-900/5 dark:bg-white/5 border border-emerald-900/15 text-sm leading-relaxed">فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا</textarea>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold mb-1"><?= $lang === 'ar' ? 'المصدر / المرجع' : 'Source / Reference' ?></label>
+              <input type="text" id="dc-ref" value="سورة الشرح : 5-6" oninput="ToolsHub.drawCard()" class="w-full px-3 py-2 rounded-xl bg-emerald-900/5 dark:bg-white/5 border border-emerald-900/15">
+            </div>
+            <div>
+              <label class="block font-bold mb-1"><?= $lang === 'ar' ? 'التوقيع أسفل البطاقة' : 'Footer Signature' ?></label>
+              <input type="text" id="dc-brand" value="منصة نور الإسلامية | NOOR" oninput="ToolsHub.drawCard()" class="w-full px-3 py-2 rounded-xl bg-emerald-900/5 dark:bg-white/5 border border-emerald-900/15">
+            </div>
+          </div>
+
+          <!-- Theme Swatches -->
+          <div>
+            <label class="block font-bold mb-1.5"><?= $lang === 'ar' ? 'نمط التصميم والألوان' : 'Card Theme' ?></label>
+            <input type="hidden" id="dc-theme" value="emerald">
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+              <button type="button" onclick="ToolsHub.setCardTheme('emerald')" data-dc-theme="emerald" class="dc-theme-btn p-2 rounded-xl border-2 border-amber-400 bg-[#123D32] text-white text-[11px] font-bold text-center"><?= $lang === 'ar' ? 'ملكي' : 'Emerald' ?></button>
+              <button type="button" onclick="ToolsHub.setCardTheme('ivory')" data-dc-theme="ivory" class="dc-theme-btn p-2 rounded-xl border border-emerald-900/20 bg-[#FAF7EE] text-[#123D32] text-[11px] font-bold text-center"><?= $lang === 'ar' ? 'عاجي' : 'Ivory' ?></button>
+              <button type="button" onclick="ToolsHub.setCardTheme('dark')" data-dc-theme="dark" class="dc-theme-btn p-2 rounded-xl border border-white/15 bg-[#0D1110] text-[#E2C483] text-[11px] font-bold text-center"><?= $lang === 'ar' ? 'فخم' : 'Obsidian' ?></button>
+              <button type="button" onclick="ToolsHub.setCardTheme('sapphire')" data-dc-theme="sapphire" class="dc-theme-btn p-2 rounded-xl border border-white/15 bg-[#0F2942] text-sky-100 text-[11px] font-bold text-center"><?= $lang === 'ar' ? 'فجري' : 'Sapphire' ?></button>
+              <button type="button" onclick="ToolsHub.setCardTheme('sunset')" data-dc-theme="sunset" class="dc-theme-btn p-2 rounded-xl border border-white/15 bg-[#4A1C24] text-amber-100 text-[11px] font-bold text-center"><?= $lang === 'ar' ? 'دمشقي' : 'Sunset' ?></button>
+              <button type="button" onclick="ToolsHub.setCardTheme('pearl')" data-dc-theme="pearl" class="dc-theme-btn p-2 rounded-xl border border-emerald-900/15 bg-[#EEF4F1] text-[#09221C] text-[11px] font-bold text-center"><?= $lang === 'ar' ? 'لؤلؤي' : 'Pearl' ?></button>
+            </div>
+          </div>
+
+          <!-- Typography & Ornament Controls -->
+          <div class="grid sm:grid-cols-2 gap-3 items-center p-3 rounded-2xl bg-emerald-900/5 dark:bg-white/5">
+            <div>
+              <label class="block font-bold mb-1"><?= $lang === 'ar' ? 'نوع الخط' : 'Font Style' ?></label>
+              <select id="dc-font" onchange="ToolsHub.drawCard()" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-emerald-950 border border-emerald-900/15 font-bold">
+                <option value="Amiri, serif"><?= $lang === 'ar' ? 'خط أميري (قرآني كلاسيكي)' : 'Amiri Classic' ?></option>
+                <option value="Cairo, sans-serif"><?= $lang === 'ar' ? 'خط كايرو (عصري واضح)' : 'Cairo Modern' ?></option>
+              </select>
+            </div>
+            <div>
+              <div class="flex items-center justify-between font-bold mb-1">
+                <span><?= $lang === 'ar' ? 'حجم الخط' : 'Font Size' ?></span>
+                <span id="dc-size-lbl" class="text-emerald-700 dark:text-amber-300">56px</span>
+              </div>
+              <input type="range" id="dc-size" min="36" max="80" value="56" oninput="ToolsHub.drawCard()" class="w-full accent-emerald-700">
+            </div>
+            <label class="sm:col-span-2 flex items-center justify-between pt-1 cursor-pointer">
+              <span class="font-bold"><?= $lang === 'ar' ? 'إظهار الزخارف والإطار الذهبي الإسلامي' : 'Islamic Geometric Frame & Ornaments' ?></span>
+              <input type="checkbox" id="dc-ornament" checked onchange="ToolsHub.drawCard()" class="w-4 h-4 accent-emerald-700">
+            </label>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button type="button" onclick="ToolsHub.downloadCard()" class="py-3 px-4 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-extrabold flex items-center justify-center gap-2 shadow">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span><?= $lang === 'ar' ? 'حفظ في المعرض (PNG)' : 'Save Card (PNG)' ?></span>
+            </button>
+            <button type="button" onclick="ToolsHub.shareCard()" class="py-3 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-extrabold flex items-center justify-center gap-2 shadow">
+              <i data-lucide="share-2" class="w-4 h-4"></i>
+              <span><?= $lang === 'ar' ? 'مشاركة كصورة' : 'Share Image' ?></span>
+            </button>
+          </div>
+          <button type="button" onclick="ToolsHub.copyCardText()" class="w-full py-2.5 rounded-xl border border-emerald-800/25 dark:border-white/15 font-bold flex items-center justify-center gap-2 hover:bg-emerald-800/10">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span><?= $lang === 'ar' ? 'نسخ نص البطاقة' : 'Copy Card Text' ?></span>
+          </button>
+          <div id="dc-status" class="text-center text-xs font-bold text-emerald-700 dark:text-amber-300 min-h-[1rem]"></div>
+        </div>
+
+        <!-- Live Preview Column -->
+        <div class="lg:col-span-6 flex flex-col items-center justify-center bg-emerald-950/5 dark:bg-black/20 rounded-2xl p-4">
+          <canvas id="dawah-canvas" width="1080" height="1080" class="w-full max-w-[380px] rounded-2xl shadow-2xl border border-amber-500/35"></canvas>
+          <div class="text-[11px] opacity-65 mt-2.5 font-semibold" id="dc-dim-lbl">1080 × 1080 px • PNG</div>
+        </div>
       </div>
     </div>
   </section>
@@ -588,58 +662,367 @@ window.ToolsHub = (function () {
     renderFasting();
   }
 
+  let cardRatio = '1:1';
+  const cardRatios = {
+    '1:1':  { w: 1080, h: 1080 },
+    '4:5':  { w: 1080, h: 1350 },
+    '9:16': { w: 1080, h: 1920 }
+  };
+  const cardPresets = [
+    { label: 'مع العسر يسرا', text: 'فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا', ref: 'سورة الشرح : 5-6' },
+    { label: 'ألا بذكر الله', text: 'أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ', ref: 'سورة الرعد : 28' },
+    { label: 'حسبنا الله', text: 'حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ', ref: 'سورة آل عمران : 173' },
+    { label: 'لا تحزن', text: 'لَا تَحْزَنْ إِنَّ اللَّهَ مَعَنَا', ref: 'سورة التوبة : 40' },
+    { label: 'الصلاة على النبي ﷺ', text: 'اللَّهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى نَبِيِّنَا مُحَمَّدٍ ﷺ', ref: 'صلوا عليه وسلموا تسليماً' },
+    { label: 'الاستغفار', text: 'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ الَّذِي لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ', ref: 'سيد الذكر والاستغفار' },
+    { label: 'الكلمة الطيبة', text: 'وَالْكَلِمَةُ الطَّيِّبَةُ صَدَقَةٌ', ref: 'حديث صحيح — متفق عليه' },
+    { label: 'دعاء الكرب', text: 'يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ أَصْلِحْ لِي شَأْنِي كُلَّهُ وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ', ref: 'حديث حسن صحيح' }
+  ];
+
+  function renderCardPresets() {
+    const bar = document.getElementById('dc-presets-bar');
+    if (!bar) return;
+    bar.innerHTML = cardPresets.map((p, idx) => `
+      <button type="button" onclick="ToolsHub.applyPreset(${idx})"
+              class="whitespace-nowrap shrink-0 px-3 py-1.5 rounded-full bg-emerald-800/10 dark:bg-white/10 hover:bg-amber-400 hover:text-emerald-950 text-[11px] font-bold transition">
+        ${p.label}
+      </button>
+    `).join('');
+  }
+
+  function applyPreset(idx) {
+    const p = cardPresets[idx];
+    if (!p) return;
+    const textEl = document.getElementById('dc-text');
+    const refEl = document.getElementById('dc-ref');
+    if (textEl) textEl.value = p.text;
+    if (refEl) refEl.value = p.ref;
+    drawCard();
+  }
+
+  function setCardTheme(theme) {
+    const inp = document.getElementById('dc-theme');
+    if (inp) inp.value = theme;
+    document.querySelectorAll('.dc-theme-btn').forEach((btn) => {
+      const on = btn.dataset.dcTheme === theme;
+      btn.classList.toggle('border-2', on);
+      btn.classList.toggle('border-amber-400', on);
+      btn.classList.toggle('ring-2', on);
+      btn.classList.toggle('ring-amber-400/50', on);
+    });
+    drawCard();
+  }
+
+  function setCardRatio(ratio) {
+    if (!cardRatios[ratio]) return;
+    cardRatio = ratio;
+    document.querySelectorAll('.dc-ratio-btn').forEach((btn) => {
+      const on = btn.id === 'dc-ratio-' + ratio;
+      btn.className = 'dc-ratio-btn px-3 py-1.5 rounded-xl ' + (on ? 'bg-emerald-800 text-white' : 'bg-emerald-900/10 dark:bg-white/10');
+    });
+    drawCard();
+  }
+
+  function wrapCanvasLines(ctx, rawText, maxWidth) {
+    const paragraphs = String(rawText || '').split('\n');
+    const out = [];
+    for (const para of paragraphs) {
+      const words = para.trim().split(/\s+/).filter(Boolean);
+      if (!words.length) {
+        out.push('');
+        continue;
+      }
+      let current = words[0];
+      for (let i = 1; i < words.length; i++) {
+        const candidate = current + ' ' + words[i];
+        if (ctx.measureText(candidate).width <= maxWidth) {
+          current = candidate;
+        } else {
+          out.push(current);
+          current = words[i];
+        }
+      }
+      out.push(current);
+    }
+    return out;
+  }
+
+  function drawStarPattern(ctx, w, h, color) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = 0.065;
+    ctx.lineWidth = 2;
+    const cx = w / 2;
+    const cy = h / 2;
+    const r = Math.min(w, h) * 0.34;
+    for (let rot = 0; rot < 2; rot++) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate((rot * Math.PI) / 4);
+      ctx.strokeRect(-r / Math.SQRT2, -r / Math.SQRT2, (r * 2) / Math.SQRT2, (r * 2) / Math.SQRT2);
+      ctx.restore();
+    }
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 0.92, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 0.62, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function drawCard() {
     const canvas = document.getElementById('dawah-canvas');
     if (!canvas) return;
+    const dim = cardRatios[cardRatio] || cardRatios['1:1'];
+    canvas.width = dim.w;
+    canvas.height = dim.h;
+    const dimLbl = document.getElementById('dc-dim-lbl');
+    if (dimLbl) dimLbl.textContent = `${dim.w} × ${dim.h} px • PNG`;
+
     const ctx = canvas.getContext('2d');
     const text = document.getElementById('dc-text')?.value || '';
     const ref = document.getElementById('dc-ref')?.value || '';
-    const theme = document.getElementById('dc-theme')?.value || 'emerald';
+    const brand = document.getElementById('dc-brand')?.value || 'منصة نور الإسلامية | NOOR';
+    const themeKey = document.getElementById('dc-theme')?.value || 'emerald';
+    const fontFamily = document.getElementById('dc-font')?.value || 'Amiri, serif';
+    const fontSize = Number(document.getElementById('dc-size')?.value || 56);
+    const sizeLbl = document.getElementById('dc-size-lbl');
+    if (sizeLbl) sizeLbl.textContent = fontSize + 'px';
+    const showOrnament = document.getElementById('dc-ornament') ? document.getElementById('dc-ornament').checked : true;
 
-    const themes = {
-      emerald: { bg1: '#09221C', bg2: '#165B48', fg: '#FFFFFF', gold: '#E2C483' },
-      ivory:   { bg1: '#FAF7EE', bg2: '#EFE8D5', fg: '#123D32', gold: '#9A7730' },
-      dark:    { bg1: '#0D1110', bg2: '#1A2421', fg: '#F7F6F0', gold: '#C7A45B' }
-    }[theme];
+    const palette = {
+      emerald:  { bg1: '#071D18', bg2: '#144D3D', fg: '#FFFFFF', gold: '#E2C483', sub: '#A7F3D0', pill: 'rgba(226,196,131,0.14)' },
+      ivory:    { bg1: '#FCF9F0', bg2: '#EFE6CE', fg: '#123D32', gold: '#9A7730', sub: '#3D5A4E', pill: 'rgba(154,119,48,0.12)' },
+      dark:     { bg1: '#090C0B', bg2: '#1A2421', fg: '#F7F6F0', gold: '#D4B062', sub: '#D1D5DB', pill: 'rgba(212,176,98,0.14)' },
+      sapphire: { bg1: '#091A2E', bg2: '#143B63', fg: '#F8FAFC', gold: '#F3D28B', sub: '#BAE6FD', pill: 'rgba(243,210,139,0.15)' },
+      sunset:   { bg1: '#3A151D', bg2: '#6E2832', fg: '#FFFBEB', gold: '#F3CA7A', sub: '#FDE68A', pill: 'rgba(243,202,122,0.15)' },
+      pearl:    { bg1: '#F2F7F5', bg2: '#DFECE7', fg: '#0A2922', gold: '#0F624D', sub: '#36584E', pill: 'rgba(15,98,77,0.10)' }
+    }[themeKey] || { bg1: '#071D18', bg2: '#144D3D', fg: '#FFFFFF', gold: '#E2C483', sub: '#A7F3D0', pill: 'rgba(226,196,131,0.14)' };
 
-    const grad = ctx.createLinearGradient(0, 0, 600, 600);
-    grad.addColorStop(0, themes.bg1);
-    grad.addColorStop(1, themes.bg2);
+    const W = dim.w;
+    const H = dim.h;
+
+    const grad = ctx.createLinearGradient(0, 0, W, H);
+    grad.addColorStop(0, palette.bg1);
+    grad.addColorStop(1, palette.bg2);
     ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 600, 600);
+    ctx.fillRect(0, 0, W, H);
 
-    ctx.strokeStyle = themes.gold;
-    ctx.lineWidth = 4;
-    ctx.strokeRect(24, 24, 552, 552);
+    // Subtle center radial glow
+    const rad = ctx.createRadialGradient(W / 2, H * 0.45, 40, W / 2, H * 0.45, W * 0.6);
+    rad.addColorStop(0, 'rgba(255,255,255,0.08)');
+    rad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = rad;
+    ctx.fillRect(0, 0, W, H);
 
-    ctx.fillStyle = themes.fg;
+    if (showOrnament) {
+      drawStarPattern(ctx, W, H, palette.gold);
+
+      // Outer & inner frames
+      ctx.strokeStyle = palette.gold;
+      ctx.lineWidth = 6;
+      ctx.strokeRect(36, 36, W - 72, H - 72);
+
+      ctx.save();
+      ctx.globalAlpha = 0.45;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(52, 52, W - 104, H - 104);
+      ctx.restore();
+
+      // Corner squares
+      const cSize = 22;
+      [[36, 36], [W - 36 - cSize, 36], [36, H - 36 - cSize], [W - 36 - cSize, H - 36 - cSize]].forEach(([x, y]) => {
+        ctx.fillStyle = palette.gold;
+        ctx.fillRect(x, y, cSize, cSize);
+      });
+
+      // Top decorative emblem
+      ctx.fillStyle = palette.gold;
+      ctx.font = 'bold 34px Cairo, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('✦   ﷽   ✦', W / 2, 132);
+    }
+
+    // Main wrapped text centered vertically
+    ctx.fillStyle = palette.fg;
     ctx.textAlign = 'center';
-    ctx.font = 'bold 34px Amiri, Cairo, serif';
-    const lines = text.split('\n');
-    lines.forEach((ln, i) => ctx.fillText(ln, 300, 250 + i * 54, 500));
+    ctx.textBaseline = 'middle';
+    ctx.font = `bold ${fontSize}px ${fontFamily}`;
+    const maxTextWidth = W - 180;
+    const lines = wrapCanvasLines(ctx, text, maxTextWidth);
+    const lineHeight = Math.round(fontSize * 1.62);
+    const totalTextH = lines.length * lineHeight;
+    const centerY = H * 0.48;
+    const startY = centerY - (totalTextH / 2) + (lineHeight / 2);
 
-    ctx.fillStyle = themes.gold;
-    ctx.font = 'bold 20px Cairo, sans-serif';
-    ctx.fillText(ref, 300, 460);
-    ctx.font = 'bold 18px Cairo, sans-serif';
-    ctx.fillText('منصة نور الإسلامية | NOOR', 300, 535);
+    lines.forEach((ln, idx) => {
+      ctx.fillText(ln, W / 2, startY + idx * lineHeight, maxTextWidth);
+    });
+
+    // Divider & Source reference
+    const refY = Math.min(H - 220, startY + totalTextH + 34);
+    ctx.save();
+    ctx.strokeStyle = palette.gold;
+    ctx.globalAlpha = 0.55;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(W / 2 - 140, refY - 38);
+    ctx.lineTo(W / 2 + 140, refY - 38);
+    ctx.stroke();
+    ctx.restore();
+
+    if (ref.trim()) {
+      ctx.fillStyle = palette.gold;
+      ctx.font = 'bold 30px Cairo, sans-serif';
+      ctx.fillText(ref.trim(), W / 2, refY, W - 160);
+    }
+
+    // Bottom signature pill
+    if (brand.trim()) {
+      const pillW = Math.min(W - 140, Math.max(360, ctx.measureText(brand.trim()).width + 110));
+      const pillH = 56;
+      const pillX = (W - pillW) / 2;
+      const pillY = H - 134;
+      ctx.fillStyle = palette.pill;
+      ctx.beginPath();
+      if (ctx.roundRect) {
+        ctx.roundRect(pillX, pillY, pillW, pillH, 28);
+      } else {
+        ctx.rect(pillX, pillY, pillW, pillH);
+      }
+      ctx.fill();
+
+      ctx.fillStyle = palette.sub;
+      ctx.font = 'bold 24px Cairo, sans-serif';
+      ctx.fillText(brand.trim(), W / 2, pillY + pillH / 2 + 1, pillW - 30);
+    }
   }
 
-  function downloadCard() {
+  function setCardStatus(msg) {
+    const st = document.getElementById('dc-status');
+    if (st) st.textContent = msg;
+    if (window.NoorApp && window.NoorApp.showToast) {
+      window.NoorApp.showToast(msg);
+    }
+  }
+
+  async function downloadCard() {
+    drawCard();
     const canvas = document.getElementById('dawah-canvas');
     if (!canvas) return;
-    const a = document.createElement('a');
-    a.download = 'noor-dawah-card.png';
-    a.href = canvas.toDataURL('image/png');
-    a.click();
+    const lang = document.documentElement.lang || 'ar';
+    const filename = `noor-dawah-${Date.now()}.png`;
+    const dataUrl = canvas.toDataURL('image/png');
+
+    if (window.NoorNative && window.NoorNative.isNative && window.NoorNative.saveCardImage) {
+      try {
+        await window.NoorNative.saveCardImage(dataUrl, filename);
+        setCardStatus(lang === 'ar'
+          ? 'تم حفظ البطاقة في معرض الصور (Pictures/NOOR) ✓'
+          : 'Card saved to Gallery (Pictures/NOOR) ✓');
+        return;
+      } catch (err) {
+        // Fallback to native share sheet if direct save fails
+        try {
+          await window.NoorNative.shareCardImage(dataUrl, filename, 'NOOR | بطاقة دعوية', '');
+          setCardStatus(lang === 'ar' ? 'تم فتح خيارات الحفظ والمشاركة ✓' : 'Share/Save sheet opened ✓');
+          return;
+        } catch (_) {}
+        setCardStatus(lang === 'ar' ? 'تعذر حفظ الصورة: تحقق من الأذونات' : 'Could not save card image');
+        return;
+      }
+    }
+
+    // Web browser download (Blob URL works more reliably than large data URLs)
+    canvas.toBlob((blob) => {
+      const a = document.createElement('a');
+      a.download = filename;
+      if (blob) {
+        const objUrl = URL.createObjectURL(blob);
+        a.href = objUrl;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(objUrl), 2500);
+      } else {
+        a.href = dataUrl;
+        a.click();
+      }
+      setCardStatus(lang === 'ar' ? 'تم تنزيل البطاقة بنجاح ✓' : 'Card downloaded ✓');
+    }, 'image/png');
+  }
+
+  async function shareCard() {
+    drawCard();
+    const canvas = document.getElementById('dawah-canvas');
+    if (!canvas) return;
+    const lang = document.documentElement.lang || 'ar';
+    const filename = `noor-dawah-${Date.now()}.png`;
+    const dataUrl = canvas.toDataURL('image/png');
+    const text = document.getElementById('dc-text')?.value || '';
+    const ref = document.getElementById('dc-ref')?.value || '';
+    const shareCaption = ref ? `${text}\n[${ref}]\n— NOOR` : `${text}\n— NOOR`;
+
+    if (window.NoorNative && window.NoorNative.isNative && window.NoorNative.shareCardImage) {
+      try {
+        await window.NoorNative.shareCardImage(dataUrl, filename, 'NOOR | بطاقة دعوية', shareCaption);
+        setCardStatus(lang === 'ar' ? 'تم تجهيز البطاقة للمشاركة ✓' : 'Card ready to share ✓');
+        return;
+      } catch (_) {}
+    }
+
+    if (navigator.share) {
+      try {
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+        if (blob) {
+          const file = new File([blob], filename, { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ title: 'NOOR | بطاقة دعوية', text: shareCaption, files: [file] });
+            setCardStatus(lang === 'ar' ? 'تمت المشاركة ✓' : 'Shared ✓');
+            return;
+          }
+        }
+      } catch (_) {}
+    }
+    copyCardText();
+  }
+
+  function copyCardText() {
+    const text = document.getElementById('dc-text')?.value || '';
+    const ref = document.getElementById('dc-ref')?.value || '';
+    const full = ref ? `﴿${text}﴾\n[${ref}]` : text;
+    if (window.NoorApp && window.NoorApp.shareText) {
+      window.NoorApp.shareText('copy', full);
+    }
   }
 
   document.addEventListener('DOMContentLoaded', () => {
     calcZakat();
     renderFasting();
+    renderCardPresets();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => drawCard()).catch(() => drawCard());
+    }
     drawCard();
   });
 
-  return { tab, filterNames, setHadithCat, filterHadith, stepRitual, playFullRuqyah, calcZakat, toggleFast, drawCard, downloadCard };
+  return {
+    tab,
+    filterNames,
+    setHadithCat,
+    filterHadith,
+    stepRitual,
+    playFullRuqyah,
+    calcZakat,
+    toggleFast,
+    drawCard,
+    downloadCard,
+    shareCard,
+    copyCardText,
+    applyPreset,
+    setCardTheme,
+    setCardRatio
+  };
 })();
 </script>

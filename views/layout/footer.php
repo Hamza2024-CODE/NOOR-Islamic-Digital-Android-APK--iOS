@@ -169,6 +169,10 @@ $creditText = $lang === 'fr'
         <?= Icons::svg('seerah', 'w-5 h-5 text-amber-300') ?>
         <span><?= htmlspecialchars(I18n::t('nav_tools')) ?></span>
       </a>
+      <a href="?page=tools&tab=cards" class="noor-pill-item p-3 flex items-center gap-2.5">
+        <?= Icons::svg('azkar', 'w-5 h-5 text-amber-300') ?>
+        <span><?= $lang === 'fr' ? 'Cartes Daawa' : ($lang === 'en' ? 'Dawah Cards' : 'بطاقات دعوية') ?></span>
+      </a>
       <a href="?page=academy" class="noor-pill-item <?= $page === 'academy' ? 'active' : '' ?> p-3 flex items-center gap-2.5">
         <?= Icons::svg('quran', 'w-5 h-5 text-amber-300') ?>
         <span><?= htmlspecialchars(I18n::t('nav_academy')) ?></span>
@@ -181,7 +185,7 @@ $creditText = $lang === 'fr'
         <?= Icons::svg('home', 'w-5 h-5 text-amber-300') ?>
         <span><?= htmlspecialchars(I18n::t('nav_tv')) ?></span>
       </a>
-      <a href="?page=settings" class="noor-pill-item <?= $page === 'settings' ? 'active' : '' ?> p-3 flex items-center gap-2.5 col-span-2">
+      <a href="?page=settings" class="noor-pill-item <?= $page === 'settings' ? 'active' : '' ?> p-3 flex items-center gap-2.5">
         <?= Icons::svg('settings', 'w-5 h-5 text-amber-300') ?>
         <span><?= htmlspecialchars(I18n::t('nav_settings')) ?></span>
       </a>

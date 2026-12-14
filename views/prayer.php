@@ -130,12 +130,17 @@ $lang = I18n::lang();
         <i data-lucide="bell-ring" class="w-5 h-5 text-amber-600"></i>
         <span><?= htmlspecialchars(I18n::t('enable_notifications')) ?></span>
       </h2>
-      <div class="flex items-center gap-3">
-        <button onclick="NoorApp.requestNotificationPermission()" class="px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold">
-          <?= htmlspecialchars(I18n::t('enable_notifications')) ?>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button type="button" onclick="NoorApp.requestNotificationPermission()" class="px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold flex items-center gap-1.5">
+          <i data-lucide="bell-check" class="w-4 h-4"></i>
+          <span><?= htmlspecialchars(I18n::t('enable_notifications')) ?></span>
         </button>
-        <span id="notif-status" class="text-xs opacity-70"></span>
+        <button type="button" onclick="NoorApp.testPrayerNotification()" class="px-3.5 py-2.5 rounded-xl bg-amber-500/20 text-amber-800 dark:text-amber-300 text-xs font-bold flex items-center gap-1.5">
+          <i data-lucide="send" class="w-3.5 h-3.5"></i>
+          <span><?= $lang === 'ar' ? 'تجربة إشعار الصلاة' : 'Test Notification' ?></span>
+        </button>
       </div>
+      <div id="notif-status" class="text-xs opacity-75 font-semibold"></div>
 
       <div class="pt-3 border-t border-emerald-900/10 dark:border-white/10 space-y-3">
         <div class="flex items-center justify-between gap-2">
